@@ -298,7 +298,7 @@ int main(void)
   	            "ADC",
   	            256,
   	            NULL,
-  	            tskIDLE_PRIORITY + 1,
+  	            tskIDLE_PRIORITY + 2,
   	            NULL
   	        ) != pdPASS)
   	    {
@@ -310,7 +310,7 @@ int main(void)
               "RGB",
               256,
               NULL,
-              tskIDLE_PRIORITY + 2,
+              tskIDLE_PRIORITY + 1,
               NULL
           ) != pdPASS)
       {
