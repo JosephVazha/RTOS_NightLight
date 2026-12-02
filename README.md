@@ -19,6 +19,7 @@ For instance, if one were to do extensive computations in an attempt to filter o
 Although this project does not strictly require an RTOS to function, using one provides a useful way to organize the software and manage multiple operations.
 
 ## Architecture Diagram
+<img width="366" height="720" alt="image" src="https://github.com/user-attachments/assets/bcfaff89-ce05-4629-a36d-7983e5d6c91b" />
 
 ## Design Decisions
 
