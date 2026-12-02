@@ -1,7 +1,6 @@
 # RTOS Nightlight
 
-An STM32F446RE-based automatic nightlight that measures ambient light with a photoresistor, and as the environment becomes darker, turns the LEDs on sequentially and smoothly increases their brightness. The system uses a hardware-timer-triggered ADC, interrupt-driven processing, and PWM output.
-An RTOS is used to separate the calculations for the LED PWMs and the photoresistor polling, to allow building upon this system.
+An STM32F446RE-based automatic nightlight that measures ambient light with a photoresistor, and as the environment becomes darker, turns the LEDs on sequentially and smoothly increases their brightness. An RTOS is used to separate the calculations for the LED PWMs and the photoresistor polling, to allow building upon this system.
 
 Demo: [Link](https://youtube.com/shorts/M7nPI12XdIc)
 
@@ -43,6 +42,8 @@ The RTOS also introduces some additional complexity. The project now requires ta
 
 Each task has its own stack, which stores local variables and function call information while it executes. We allocated 256 words (1 KB) of stack memory yo both tasks. This adds to the system's RAM usage and requires choosing stack sizes large enough to prevent overflow without wasting memory.
 
-The queue introduces another consideration: if the RGB task cannot keep up with the ADC task, readings may build up or the queue may become full, which could become an issue as this project is expanded upon and more tasks, some with higher priority than RGB are added. The queue length and behavior when it fills therefore need to be considered.
+The queue introduces another consideration: if the RGB task cannot keep up with the ADC task, readings may build up or the queue may become full, which could become an issue as this project is expanded upon and more tasks, some with higher priority than RGB are added. The queue length and behavior when it fills therefore need to be considered.Since we only used the most recent photoresistor value, our queue has a length of 1, so new readings replace older unread readings rather than building up in the queue. This is appropriate for this application because the LED only needs the most recent sensor measurement. If the system were expanded to require processing on multiple samples for some fancy signal processing, a different queue configuration could be useful.
+
+Additionally, tasks should avoid unnecessarily occupying the processor when they have no work to do. In this implementation, the RGB task blocks while waiting for new data from the queue, allowing other tasks to execute in the meantime. The ADC task, however, uses HAL_ADC_PollForConversion() to wait for the hardware-triggered conversion to complete. This function repeatedly checks the ADC status rather than blocking the task, meaning the ADC task continues to occupy the processor while polling. Since it has a higher priority than the RGB task, it can prevent the RGB task from running during this time. Although this approach is sufficient for the current application, the ADC task's polling behavior could limit processor availability as the system grows. Using ADC interrupts or DMA could improve processor utilization by allowing the ADC task to wait for a conversion to complete without continuously polling. This would become more important if additional tasks with real-time requirements were introduced.
 
 Overall, FreeRTOS makes the project easier to expand and organize, but it also adds software complexity. For this project, the main benefit is not improved LED performance. It is the ability to separate sensor acquisition from data processing and manage additional features as the system grows.
